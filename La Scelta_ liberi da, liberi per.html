@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Scelta: liberi da, liberi per</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ec;--card:#ffffff;--ink:#2b2340;--soft:#6a6280;--line:#eadfc8;--brand:#5b4bd6;--brand-ink:#fff;--gold:#f4b73f;--ok:#1f9d63;--okbg:#e3f6ec;--no:#d6453d;--nobg:#fdebe9;--chain:#8a8499}
+@media (prefers-color-scheme:dark){:root{--bg:#171428;--card:#221d3a;--ink:#f3eefc;--soft:#b3accb;--line:#3a3358;--brand:#8f82ff;--brand-ink:#171428;--gold:#f4b73f;--ok:#4cd698;--okbg:#14382a;--no:#ff7a70;--nobg:#3e1f23;--chain:#7d7794}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:18px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.hero{text-align:center;padding:28px 8px 12px}
+.hero .tag{display:inline-block;background:var(--gold);color:#2b2340;font-weight:900;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:99px}
+.hero h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:14px 0 10px;font-weight:900}
+.hero h1 span{color:var(--brand)}
+.hero p{color:var(--soft);margin:0 auto;max-width:520px}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;margin-bottom:6px}
+.prog .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog .fill{height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--gold));border-radius:99px;transition:width .5s}
+.prog .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--soft);margin-bottom:6px}
+</style>
+<header class="hero">
+  <span class="tag">Catechismo · La Scelta</span>
+  <h1>Ogni scelta <span>vale</span><br>qualcosa</h1>
+  <p>Una giornata di scelte, dal quotidiano fino al cielo: scopri cosa conta davvero per te.</p>
+</header>
+<div class="prog" aria-live="polite">
+  <div class="lbl"><span id="stepName"></span><span id="stepPct"></span></div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+</div>
+
+<style>
+.step{display:none;animation:rise .5s ease}
+.step.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin:14px 0}
+.num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-weight:900;margin-right:8px}
+h2{font-size:26px;line-height:1.15;margin:6px 0 8px;font-weight:900}
+.hint{color:var(--soft);margin:0 0 6px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;min-height:52px;font-weight:700;transition:transform .15s,border-color .15s,background .15s}
+.opt:hover{border-color:var(--brand)}
+.opt:active{transform:scale(.98)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--card))}
+.fb{margin:10px 0 0;padding:12px 14px;border-radius:14px;font-weight:700;display:none}
+.fb.show{display:block;animation:rise .35s}
+.fb.good{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--nobg);color:var(--no)}
+.fb.info{background:color-mix(in srgb,var(--gold) 25%,var(--card));color:var(--ink)}
+.go{display:none;margin:18px auto 0;background:var(--brand);color:var(--brand-ink);border:0;border-radius:99px;padding:14px 30px;font-weight:900;font-size:19px;min-height:52px}
+.go.show{display:block;animation:rise .4s}
+.go:hover{filter:brightness(1.08)}
+.sec{background:transparent;border:2px solid var(--brand);color:var(--brand);border-radius:99px;padding:10px 20px;font-weight:800;min-height:46px}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.shake{animation:shake .4s}
+</style>
+
+<!-- TAPPA 1: LA TUA GIORNATA -->
+<section class="step on" id="s1">
+  <div class="card">
+    <h2><span class="num">1</span>La tua giornata</h2>
+    <p class="hint">Vivi un sabato come capita a tutti. Ad ogni scelta la storia cambia: scegli quello che faresti <b>davvero</b>. Ricorda: ogni scelta ha una rinuncia!</p>
+  </div>
+  <div class="card" id="stCard">
+    <div class="count" id="stCount"></div>
+    <div class="place"><span id="stEmo" class="emo1"></span><span id="stPlace"></span></div>
+    <p class="situ" id="stText"></p>
+    <div id="stOpts"></div>
+    <div class="trade" id="stTrade">
+      <div class="tr ch">✔ Hai scelto: <b id="trA"></b></div>
+      <div class="tr lo">✖ Rinunci a: <b id="trB"></b></div>
+    </div>
+    <button class="go" id="stNext">E poi… →</button>
+  </div>
+  <div class="card" id="stDone" style="display:none;text-align:center">
+    <h2>La giornata è finita 🌙</h2>
+    <p class="hint" style="margin:0">Guardiamo insieme come l'hai vissuta.</p>
+  </div>
+  <button class="go" id="go1">Rivediamo la giornata →</button>
+</section>
+
+<style>
+.count{font-weight:900;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.place{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-weight:900;color:var(--brand)}
+.emo1{font-size:38px;line-height:1}
+.situ{font-size:21px;font-weight:800;line-height:1.3;margin:6px 0 14px}
+.trade{display:none;margin-top:10px}
+.trade.show{display:block;animation:rise .35s}
+.tr{padding:10px 14px;border-radius:14px;margin:6px 0;font-weight:700}
+.tr.ch{background:var(--okbg)}
+.tr.lo{background:var(--nobg)}
+#stNext{margin-top:14px}
+</style>
+
+<!-- TAPPA 2: RIVEDIAMO LA GIORNATA -->
+<section class="step" id="s2">
+  <div class="card">
+    <h2><span class="num">2</span>Rivediamo la giornata</h2>
+    <p class="hint">Ecco le scelte che hai fatto. Ognuna è costata una rinuncia, e a volte c'era una <b>catena</b> che ti frenava. Tocca la scelta che ti è costata di più.</p>
+  </div>
+  <div id="recap"></div>
+  <div class="fb info" id="hardFb"></div>
+  <div class="card" id="recapSum"></div>
+  <div class="card">
+    <h3 style="margin:0 0 8px">Le quattro catene</h3>
+    <div class="chips"><span class="chip">La paura</span><span class="chip">L’egoismo</span><span class="chip">Il rancore</span><span class="chip">Sentirsi migliori degli altri</span></div>
+  </div>
+  <div style="text-align:center;margin-top:14px"><button class="sec" id="replay">↺ Rigioca la giornata con scelte diverse</button></div>
+  <button class="go show" id="go2">Avanti →</button>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:99px;padding:10px 16px;font-weight:800;min-height:46px;display:inline-flex;align-items:center}
+button.chip:hover{border-color:var(--brand)}
+.chip.sel{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.rc{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0;transition:border-color .2s,background .2s}
+.rc:hover{border-color:var(--brand)}
+.rc.hard{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,var(--card))}
+.rc .rh{font-weight:900;color:var(--brand);margin-bottom:4px}
+.rc p{margin:4px 0}
+.rtag{margin-top:8px;padding:8px 12px;border-radius:12px;font-weight:800;font-size:16px}
+.rtag.c{background:var(--nobg);color:var(--no)}
+.rtag.b{background:var(--okbg);color:var(--ok)}
+.rtag.n{background:var(--line);color:var(--soft)}
+</style>
+
+<!-- TAPPA 3: LA SCALA -->
+<section class="step" id="s3">
+  <div class="card">
+    <h2><span class="num">3</span>Guarda in alto</h2>
+    <p class="hint">La tua settimana continua. La stessa azione può nascere da motivi diversi. Per ogni situazione scegli il motivo che senti <b>davvero tuo</b>, anche se non è il più bello: conta quello sincero! Una volta scelto, scoprirai a che gradino sei.</p>
+  </div>
+  <div id="lad"></div>
+  <div class="card" id="ladDone" style="display:none">
+    <h2>Più sali, più sei libero ✨</h2>
+    <p style="margin:0">Quando scegli solo per te, ti muovi per paura o per convenienza. Quando scegli per gli altri e per Dio, scegli per amore: e quella è la scelta più libera.</p>
+  </div>
+  <button class="go" id="go3">Avanti →</button>
+</section>
+
+<style>
+.stairs{display:none;align-items:flex-end;gap:6px;margin:6px 0 14px;height:84px}
+.stairs div{flex:1;border-radius:12px 12px 4px 4px;background:var(--line);color:var(--soft);font-weight:900;font-size:13px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 2px;transition:background .4s,color .4s,transform .4s}
+.stairs div:nth-child(1){height:34%}.stairs div:nth-child(2){height:64%}.stairs div:nth-child(3){height:100%}
+.stairs div.on{background:var(--brand);color:var(--brand-ink);transform:translateY(-4px)}
+.stairs div span{font-size:22px;line-height:1.1}
+.picked .stairs{display:flex}
+.opt:disabled{opacity:.5;cursor:default}
+.opt.sel:disabled{opacity:1}
+.lvl{display:inline-block;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;margin-right:6px;opacity:.75}
+</style>
+
+<!-- TAPPA 4: LA MIA SCELTA -->
+<section class="step" id="s4">
+  <div class="card">
+    <h2><span class="num">4</span>La mia scelta</h2>
+    <p class="hint">Ora tocca a te. Questa settimana a cosa sei pronto a rinunciare, e per cosa?</p>
+    <p style="font-weight:800;margin:16px 0 8px">Scelgo di rinunciare a…</p>
+    <div class="chips" id="chipsDa"></div>
+    <p style="font-weight:800;margin:16px 0 8px">…per poter…</p>
+    <div class="chips" id="chipsPer"></div>
+    <p style="font-weight:800;margin:16px 0 6px">Come lo farò? (facoltativo, scrivi una cosa concreta)</p>
+    <textarea id="act" rows="3" maxlength="140" placeholder="Es. dopo cena aiuto a sparecchiare senza farmelo ripetere"></textarea>
+  </div>
+  <div class="card promise" id="promise" style="display:none">
+    <div class="pt">La mia promessa</div>
+    <p id="ptext"></p>
+    <button class="sec" id="copyBtn">Copia la mia promessa</button>
+    <span id="copied" style="margin-left:8px;font-weight:800;color:var(--ok)"></span>
+  </div>
+  <button class="go" id="go4">Alla conclusione →</button>
+</section>
+
+<style>
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
+textarea:focus{outline:3px solid color-mix(in srgb,var(--brand) 40%,transparent);border-color:var(--brand)}
+.promise{border:3px dashed var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
+.promise .pt{font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--soft)}
+.promise p{font-size:21px;font-weight:800;margin:6px 0 14px}
+</style>
+
+<!-- TAPPA 5: CONCLUSIONE -->
+<section class="step" id="s5">
+  <div class="card recap">
+    <h2>Il nostro cammino</h2>
+    <ol>
+      <li>Ogni scelta ha una <b>rinuncia</b>, e dipende da quanto valore diamo alle cose e alle persone.</li>
+      <li>Ci sono <b>catene</b> che ci frenano.</li>
+      <li>Saliamo dal <b>me</b> verso gli <b>altri</b> e verso il <b>cielo</b>.</li>
+    </ol>
+  </div>
+  <div class="card infog">
+    <h2>La storia in un'immagine</h2>
+    <p class="hint">Se leggere è faticoso, guarda qui: tre passi, dall'alto verso il basso.</p>
+    <svg viewBox="0 0 420 900" role="img" aria-labelledby="ti" xmlns="http://www.w3.org/2000/svg">
+      <title id="ti">Riassunto in immagine. Primo: un ragazzo legato da quattro catene: paura, egoismo, rancore, superbia. Gesù ci dà la forza di spezzarle. Secondo: liberi per fare il bene, aiutare, volersi bene, essere amici di Gesù. Terzo: così siamo felici e persone migliori.</title>
+      <!-- 1 -->
+      <rect x="10" y="10" width="400" height="300" rx="26" style="fill:var(--nobg);stroke:var(--no)" stroke-width="4"/>
+      <text x="40" y="52" class="n" style="fill:var(--no)">1</text>
+      <text x="210" y="52" class="t big" style="fill:var(--no)">LIBERI DA</text>
+      <g stroke-linecap="round" style="stroke:var(--chain)" stroke-width="9" stroke-dasharray="16 7" fill="none">
+        <line x1="108" y1="118" x2="190" y2="165"/><line x1="108" y1="238" x2="190" y2="190"/>
+        <line x1="312" y1="118" x2="230" y2="165"/><line x1="312" y1="238" x2="230" y2="190"/>
+      </g>
+      <circle cx="210" cy="128" r="24" style="fill:var(--gold)"/>
+      <circle cx="202" cy="124" r="3" fill="#2b2340"/><circle cx="218" cy="124" r="3" fill="#2b2340"/>
+      <path d="M200 137 q10 -8 20 0" stroke="#2b2340" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="188" y="154" width="44" height="58" rx="16" style="fill:var(--brand)"/>
+      <rect x="192" y="210" width="14" height="40" rx="6" style="fill:var(--brand)"/><rect x="214" y="210" width="14" height="40" rx="6" style="fill:var(--brand)"/>
+      <g class="ball"><circle cx="78" cy="112" r="32"/><circle cx="78" cy="238" r="32"/><circle cx="342" cy="112" r="32"/><circle cx="342" cy="238" r="32"/></g>
+      <g class="emo"><text x="78" y="124">😨</text><text x="78" y="250">🔒</text><text x="342" y="124">😠</text><text x="342" y="250">😏</text></g>
+      <g class="t lab"><text x="78" y="166">PAURA</text><text x="78" y="292">EGOISMO</text><text x="342" y="166">RANCORE</text><text x="342" y="292">SUPERBIA</text></g>
+      <!-- freccia 1 -> 2 -->
+      <text x="210" y="346" class="t mid">Gesù ci dà la forza di spezzarle ✝️</text>
+      <path d="M210 358 v34 m-14 -14 l14 16 l14 -16" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--brand)"/>
+      <!-- 2 -->
+      <rect x="10" y="410" width="400" height="290" rx="26" style="fill:var(--okbg);stroke:var(--ok)" stroke-width="4"/>
+      <text x="40" y="452" class="n" style="fill:var(--ok)">2</text>
+      <text x="210" y="452" class="t big" style="fill:var(--ok)">LIBERI PER</text>
+      <g class="ball2"><circle cx="110" cy="515" r="34"/><circle cx="310" cy="515" r="34"/><circle cx="110" cy="625" r="34"/><circle cx="310" cy="625" r="34"/></g>
+      <g class="emo"><text x="110" y="528">🌱</text><text x="310" y="528">🤝</text><text x="110" y="638">❤️</text><text x="310" y="638">🙏</text></g>
+      <g class="t lab"><text x="110" y="574">FARE IL BENE</text><text x="310" y="574">AIUTARE</text><text x="110" y="684">VOLERSI BENE</text><text x="310" y="684">AMICI DI GESÙ</text></g>
+      <!-- freccia 2 -> 3 -->
+      <text x="210" y="734" class="t mid">e camminiamo verso il Bene</text>
+      <path d="M210 746 v30 m-14 -14 l14 16 l14 -16" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" style="stroke:var(--brand)"/>
+      <!-- 3 -->
+      <rect x="10" y="790" width="400" height="100" rx="26" style="fill:color-mix(in srgb,var(--gold) 28%,var(--card));stroke:var(--gold)" stroke-width="4"/>
+      <text x="40" y="832" class="n" style="fill:var(--ink)">3</text>
+      <g class="emo big2"><text x="92" y="852">☀️</text><text x="340" y="852">😊</text></g>
+      <text x="215" y="835" class="t big">FELICI</text>
+      <text x="215" y="867" class="t mid">e persone migliori</text>
+    </svg>
+  </div>
+  <div class="card concl">
+    <h2><span class="num">5</span>Conclusione</h2>
+    <p class="key">La libertà non consiste nel fare ciò che si vuole, ma nel liberarci da ciò che ci impedisce di camminare verso il Bene.</p>
+    <p>A volte pensiamo che essere liberi significhi poter fare tutto quello che vogliamo, quando vogliamo. Ma la vera libertà è un’altra cosa: è quella che ci aiuta a crescere, a diventare persone migliori e a scegliere ciò che ci rende davvero felici.</p>
+    <p>Non è sempre facile, perché lungo la strada possiamo incontrare degli ostacoli. È un po’ come avere delle catene che ci rallentano e ci fanno sentire pesanti. Queste “catene” possono essere la paura, l’egoismo, il rancore, o il pensare di essere migliori degli altri. Sono cose da cui dobbiamo essere <b class="da">liberi da</b>, perché ci impediscono di vivere bene.</p>
+    <p>Gesù è venuto proprio per liberarci da queste catene e darci la forza di spezzarle. Ma non ci rende liberi solo “da” qualcosa: ci rende anche liberi <b class="per">per</b> qualcosa di grande. Liberi per fare il bene, per aiutare gli altri, per volerci bene davvero, per crescere come amici di Gesù e camminare verso di Lui.</p>
+    <p>Quindi la vera libertà è questa: essere <b class="da">liberi da</b> ciò che ci blocca, per essere <b class="per">liberi per</b> ciò che ci rende felici e ci fa diventare persone migliori.</p>
+    <div class="equation"><span class="da">LIBERI DA</span><span>→</span><span class="per">LIBERI PER</span></div>
+  </div>
+  <div style="text-align:center"><button class="sec" id="again">↺ Rigioca dall'inizio</button></div>
+</section>
+
+<style>
+.infog svg{display:block;width:100%;max-width:440px;margin:8px auto 0;height:auto}
+.infog .t{fill:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-weight:900;text-anchor:middle}
+.infog .big{font-size:30px}.infog .mid{font-size:19px;font-weight:800}.infog .lab text{font-size:17px}
+.infog .n{font-family:'Nunito',system-ui,sans-serif;font-weight:900;font-size:30px;text-anchor:middle}
+.infog .ball circle{fill:var(--card);stroke:var(--chain);stroke-width:6}
+.infog .ball2 circle{fill:var(--card);stroke:var(--ok);stroke-width:5}
+.infog .emo text{font-size:30px;text-anchor:middle}.infog .big2 text{font-size:44px}
+.recap ol{margin:8px 0 0;padding-left:22px}
+.recap li{margin:6px 0}
+.concl p{margin:12px 0}
+.concl .key{font-size:22px;font-weight:900;line-height:1.3;background:color-mix(in srgb,var(--gold) 28%,var(--card));padding:14px 16px;border-radius:16px}
+.da{color:var(--no);font-weight:900}
+.per{color:var(--ok);font-weight:900}
+.equation{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;font-weight:900;font-size:20px;flex-wrap:wrap}
+</style>
+
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const names=['La tua giornata','Rivediamo la giornata','Guarda in alto','La mia scelta','Conclusione'];
+function show(n){
+  $$('.step').forEach((el,i)=>el.classList.toggle('on',i===n-1));
+  const pct=n===5?100:Math.round((n-1)/5*100);
+  $('#fill').style.width=(n===5?100:pct+10)+'%';
+  $('#stepName').textContent='Tappa '+n+' di 5 · '+names[n-1];
+  $('#stepPct').textContent=pct+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+show(1);
+
+/* ---------- TAPPA 1: la giornata a bivi ---------- */
+// scelta: [testo, rinuncia, prossima scena, tag (0-3 catena, 'b' bene, null), nota]
+const ST={
+ s0:{e:'🎮',p:'Sabato pomeriggio · a casa',
+  t:'Stai giocando a un videogioco nuovo, bellissimo, tutto da solo in camera tua. Suonano al citofono: sono i tuoi amici, ti chiamano per andare a giocare al parco. Cosa fai?',
+  c:[['Scendo dagli amici','il videogioco nuovo','n1a',null,'Hai dato più valore agli amici che al gioco, per ora.'],
+     ['Resto a casa a giocare','stare con gli amici','n1b',null,'Hai dato più valore al videogioco, per ora.']]},
+ n1a:{e:'🌳',p:'Sabato pomeriggio · al parco',
+  t:'Al parco i tuoi amici cominciano a prendere in giro un ragazzo che passa con un telefono vecchio e un giubbotto fuori moda. Tutti ridono e ti guardano: aspettano che tu rida con loro.',
+  c:[['Rido anch’io, così non mi lasciano fuori','fare ciò che penso davvero','n2a1',0,'Hai riso per non restare fuori: qui ti frenava la paura.'],
+     ['Dico che non è carino e cambio discorso','la sicurezza di piacere a tutti','n2a2','b','Ci voleva coraggio: hai scelto il bene.']]},
+ n2a1:{e:'📱',p:'Sabato, un po’ più tardi',
+  t:'Un amico ti dice: «Sei dei nostri! Ma da lunedì chi non ha il telefono alla moda come il nostro sta fuori dal gruppo». Il tuo telefono è vecchio.',
+  c:[['Chiedo ai miei un telefono nuovo e insisto finché cedono','la serenità a casa','n3',3,'Volevi apparire “più figo”: qui ti frenava il sentirti migliore degli altri.'],
+     ['Dico che il mio va benissimo e che gli amici contano più del telefono','l’approvazione di una parte del gruppo','n3','b','Hai dato più valore alle persone che alle cose.']]},
+ n2a2:{e:'⚽',p:'Sabato, al campetto',
+  t:'Giocate a pallone. Tu fai un gol bellissimo. Un tuo amico sbaglia un tiro facile e la squadra perde.',
+  c:[['Gli dico: «Io sono il campione, tu sei una frana!»','un amico sereno','n3',3,'Qui ti frenava il sentirti migliore degli altri.'],
+     ['Gli dico: «Capita! La prossima segni tu!»','il piacere di prenderti tutti i meriti','n3','b','Hai dato più valore all’amico che ai tuoi meriti.']]},
+ n1b:{e:'📞',p:'Sabato pomeriggio · al telefono',
+  t:'Mentre giochi, ti telefona il tuo migliore amico (o la tua migliore amica). È triste perché non è stato invitato alla festa di un compagno e ha bisogno di parlare. Tu sei al livello più difficile del gioco.',
+  c:[['Metto in pausa e lo ascolto','il livello che stavi per superare','n2b1','b','Hai dato più valore a un amico che al gioco.'],
+     ['Dico che richiamo dopo e continuo a giocare','un amico che aveva bisogno di te','n2b2',1,'Qui ti frenava l’egoismo: tenere il tuo tempo solo per te.']]},
+ n2b1:{e:'🎮',p:'Sabato, di nuovo al videogioco',
+  t:'Quando riprendi a giocare, ti accorgi che il gioco si era spento senza salvare: hai perso i progressi di un’ora.',
+  c:[['Mi arrabbio, sbatto il controller sul letto e tengo il muso tutta la sera','la serenità della serata','n3',2,'Tenere il muso è una piccola catena (il rancore) e pesa soprattutto su di te.'],
+     ['Sospiro, rido della sfortuna e ricomincio','la soddisfazione di sfogarmi','n3','b','Hai scelto di non farti rovinare la serata.']]},
+ n2b2:{e:'💬',p:'Sabato, più tardi · in chat',
+  t:'I tuoi amici scrivono nel gruppo: «Ci siamo divertiti un sacco! Tu invece fai sempre l’orso!». Ci rimani male.',
+  c:[['Non rispondo e non gli parlo più per un po’','la pace con i miei amici','n3',2,'Qui ti frenava il rancore.'],
+     ['Rispondo con una battuta e li invito a giocare insieme domani','il mio orgoglio','n3','b','Hai messo l’amicizia prima dell’orgoglio.']]},
+ n3:{e:'🍽️',p:'Sabato sera · a casa',
+  t:'Mamma ha preparato la cena e ti chiede di apparecchiare la tavola. Tu stai guardando un video sul telefono.',
+  c:[['Dico «un attimo» e continuo ancora un po’','la fatica di mamma, che aspetta','n4',1,'Qui ti frenava l’egoismo.'],
+     ['Metto in pausa e apparecchio subito','qualche minuto di svago','n4','b','Hai pensato alla fatica di mamma.']]},
+ n4:{e:'🌙',p:'Dopo cena',
+  t:'Manca un’ora prima di andare a letto. I tuoi propongono un gioco da tavolo tutti insieme.',
+  c:[['Resto in camera con il telefono o il videogioco','la serata in famiglia','end',null,'Un po’ di tempo per te è giusto: dipende da quanto vale per te.'],
+     ['Gioco con loro','un’ora tutta per me','end','b','Hai dato valore a una serata insieme in famiglia.']]}
+};
+const chainName=['La paura','L’egoismo','Il rancore','Il sentirsi migliori degli altri'];
+let node='s0',path=[],locked=false;
+function loadNode(id){
+  node=id;locked=false;const n=ST[id];
+  $('#stCount').textContent='Scena '+(path.length+1)+' di 5';
+  $('#stEmo').textContent=n.e;$('#stPlace').textContent=n.p;$('#stText').textContent=n.t;
+  const box=$('#stOpts');box.innerHTML='';
+  n.c.forEach(c=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=c[0];
+    b.onclick=()=>{
+      if(locked)return;locked=true;
+      box.querySelectorAll('.opt').forEach(z=>{if(z!==b)z.disabled=true});b.classList.add('sel');
+      $('#trA').textContent=c[0];$('#trB').textContent=c[1];$('#stTrade').classList.add('show');
+      path.push({e:n.e,p:n.p,a:c[0],r:c[1],tag:c[3],note:c[4]});
+      $('#stNext').dataset.next=c[2];$('#stNext').classList.add('show');
+      $('#stNext').textContent=c[2]==='end'?'Fine della giornata →':'E poi… →';
+    };
+    box.appendChild(b);
+  });
+  $('#stTrade').classList.remove('show');$('#stNext').classList.remove('show');
+}
+$('#stNext').onclick=()=>{
+  const nx=$('#stNext').dataset.next;
+  if(nx==='end'){$('#stCard').style.display='none';$('#stDone').style.display='block';$('#go1').classList.add('show');
+    buildRecap();$('#stDone').scrollIntoView({behavior:'smooth',block:'center'})}
+  else{loadNode(nx);$('#stCard').scrollIntoView({behavior:'smooth',block:'start'})}
+};
+$('#go1').onclick=()=>show(2);
+loadNode('s0');
+
+/* ---------- TAPPA 2: riepilogo ---------- */
+function buildRecap(){
+  const box=$('#recap');box.innerHTML='';$('#hardFb').className='fb info';
+  let ch=0,bn=0;
+  path.forEach(x=>{
+    const d=document.createElement('button');d.className='rc';
+    let tg,cl;
+    if(typeof x.tag==='number'){ch++;tg='⛓️ Catena: '+chainName[x.tag]+'. '+x.note;cl='c'}
+    else if(x.tag==='b'){bn++;tg='🔑 '+x.note;cl='b'}
+    else{tg=x.note;cl='n'}
+    d.innerHTML='<div class="rh"></div><p>✔ Hai scelto: <b class="a"></b></p><p>✖ Hai rinunciato a: <b class="r"></b></p><div class="rtag '+cl+'"></div>';
+    d.querySelector('.rh').textContent=x.e+' '+x.p;d.querySelector('.a').textContent=x.a;
+    d.querySelector('.r').textContent=x.r;d.querySelector('.rtag').textContent=tg;
+    d.onclick=()=>{
+      box.querySelectorAll('.rc').forEach(z=>z.classList.remove('hard'));d.classList.add('hard');
+      const f=$('#hardFb');f.className='fb info show';
+      f.textContent='Spesso la scelta che costa di più è quella che ci rende più liberi: ogni catena si spezza con una rinuncia.';
+    };
+    box.appendChild(d);
+  });
+  let t='In questa giornata hai incontrato <b>'+ch+'</b> '+(ch===1?'catena':'catene')+' e fatto <b>'+bn+'</b> '+(bn===1?'scelta di bene':'scelte di bene')+'. ';
+  t+=ch===0?'Questa volta nessuna catena ti ha fermato! Prova a rigiocare l’altra strada: cosa cambia?':'Ogni scelta dipende da quanto valore diamo alle cose, alle persone, ai momenti.';
+  $('#recapSum').innerHTML='<p style="margin:0">'+t+'</p>';
+}
+$('#replay').onclick=()=>{
+  path=[];$('#stCard').style.display='block';$('#stDone').style.display='none';$('#go1').classList.remove('show');
+  loadNode('s0');show(1);
+};
+$('#go2').onclick=()=>show(3);
+
+/* ---------- TAPPA 3: la scala ---------- */
+const lad=[
+ {t:'Domenica mattina. C’è la Messa o l’oratorio e la sveglia suona.',
+  o:['Ci vado perché i miei ci tengono, e poi dopo c’è la merenda o si gioca.','Ci vado perché ci sono i miei amici e mi piace stare insieme a loro.','Ci vado perché lì mi sento vicino a Gesù e mi fa stare bene.']},
+ {t:'Lunedì all’intervallo. Un compagno è tutto solo.',
+  o:['Mi siedo con lui così gli altri vedono che sono gentile.','Mi siedo con lui perché so com’è brutto restare da soli.','Mi siedo con lui perché penso che Gesù lo vorrebbe vicino, e voglio farlo io.']},
+ {t:'Lunedì pomeriggio. Un bambino più piccolo di te (fratellino, sorellina o cuginetto) vuole giocare con te, ma tu volevi stare in pace.',
+  o:['Gioco un po’ con lui così poi mi lascia stare.','Gioco con lui perché ci tiene tanto a stare con me.','Gioco con lui pensando che voler bene ai più piccoli è un modo di voler bene a Gesù.']},
+ {t:'Martedì, alla prova di danza o pallavolo. Nessuno vuole fare coppia con una compagna che sbaglia sempre.',
+  o:['Faccio coppia con lei così l’istruttrice mi nota e mi fa i complimenti.','Faccio coppia con lei perché so com’è restare per ultimi.','Faccio coppia con lei perché anche lei è voluta bene da Dio, come me.']}
+];
+const lvNames=['Per me','Per gli altri','Verso il cielo'],lvIcon=['🙋','🤝','✨'];
+const lvMsg=['Sei al primo gradino: parti da te, ed è un motivo onesto e umano. Da qui si può sempre salire!',
+ 'Sei al secondo gradino: guardi l’altro. Qui la scelta diventa più libera!',
+ 'Sei in cima: scegli per amore, guardando Gesù e Dio Padre. Qui sei davvero libero!'];
+let ladDone=0;
+lad.forEach(x=>{
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML='<p class="situ" style="margin-top:0"></p><div class="os"></div><div class="stairs">'+
+    lvNames.map((n,i)=>'<div><span>'+lvIcon[i]+'</span>'+n+'</div>').join('')+'</div><div class="fb info"></div>';
+  d.querySelector('.situ').textContent=x.t;
+  const st=[...d.querySelectorAll('.stairs div')],fb=d.querySelector('.fb');
+  shuf(x.o.map((t,i)=>[t,i])).forEach(([t,i])=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=t;
+    b.onclick=()=>{
+      if(d.dataset.locked)return;d.dataset.locked='1';
+      b.classList.add('sel');d.classList.add('picked');
+      d.querySelectorAll('.opt').forEach(z=>{if(z!==b)z.disabled=true});
+      st.forEach((s,j)=>s.classList.toggle('on',j===i));
+      fb.className='fb info show';fb.textContent=lvMsg[i];
+      if(++ladDone===lad.length){$('#ladDone').style.display='block';$('#go3').classList.add('show')}
+    };
+    d.querySelector('.os').appendChild(b);
+  });
+  $('#lad').appendChild(d);
+});
+$('#go3').onclick=()=>show(4);
+
+/* ---------- TAPPA 4: la mia scelta ---------- */
+const rin=['un po’ di tempo ai videogiochi o ai video sul telefono','il fare finta di niente quando i miei hanno bisogno di una mano','il prendere in giro o il fare il superiore','il tenere il muso a qualcuno','dormire fino a tardi la domenica','le chat in cui si parla male di qualcuno','il confronto con le amiche su vestiti, trucchi e cose alla moda','il voler avere sempre l’ultima parola'];
+const per=['aiutare i miei a casa','stare vicino a una compagna o a un compagno che è solo','andare a Messa o in oratorio con gioia','perdonare e fare pace','scrivere a un’amica che è giù di morale','includere nel mio gruppo chi è rimasto fuori','fare un gesto di bene per Gesù'];
+const sel={r:null,p:null};
+function chips(id,arr,key){
+  const box=$(id);
+  arr.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;
+    b.onclick=()=>{sel[key]=t;box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===b));upd()};box.appendChild(b)});
+}
+chips('#chipsDa',rin,'r');chips('#chipsPer',per,'p');
+$('#act').addEventListener('input',upd);
+function upd(){
+  const a=$('#act').value.trim();
+  if(sel.r&&sel.p){
+    $('#promise').style.display='block';
+    $('#ptext').textContent='Con l’aiuto di Gesù, questa settimana scelgo di rinunciare a '+sel.r+' per '+sel.p+'.'+(a?' Lo farò così: '+a:'');
+    $('#go4').classList.add('show');
+  }
+}
+$('#copyBtn').onclick=()=>{
+  const t=$('#ptext').textContent;
+  try{navigator.clipboard.writeText(t).then(()=>{$('#copied').textContent='Copiata!'},()=>{$('#copied').textContent='Selezionala e copiala a mano'})}
+  catch(e){$('#copied').textContent='Selezionala e copiala a mano'}
+};
+$('#go4').onclick=()=>show(5);
+$('#again').onclick=()=>location.reload();
+</script>
+</body>
+</html>
